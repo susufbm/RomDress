@@ -1,0 +1,10 @@
+# Sustituir los @usuario por los de GitHub de cada uno.
+# La última regla que coincide gana.
+*                                   @USUARIO_A
+app/src/main/java/com/romdress/app/ui/armario/      @USUARIO_A
+app/src/main/java/com/romdress/app/ui/conjuntos/    @USUARIO_B
+app/src/main/java/com/romdress/app/ui/probador/     @USUARIO_B
+app/src/main/java/com/romdress/app/ui/cuenta/       @USUARIO_C
+app/src/main/java/com/romdress/app/ui/ajustes/      @USUARIO_C
+app/src/main/java/com/romdress/app/ui/calendario/   @USUARIO_D
+app/src/main/java/com/romdress/app/ui/estadisticas/ @USUARIO_D
