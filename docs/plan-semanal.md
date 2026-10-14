@@ -10,10 +10,10 @@ Cada persona lleva sus pantallas enteras: Composable + ViewModel + repositorio +
 
 | Bloque | Pantallas | Entidades Room | Funcionalidad avanzada | Rama |
 |---|---|---|---|---|
-| **A · Armario y prendas** (integrador) | `armario`, `prenda/{id}`, `prenda/nueva` | `Prenda`, `CatalogoItem` | **Escáner** de etiqueta (ML Kit) | `feat/armario` |
-| **B · Conjuntos y probador** | `conjuntos`, `conjunto/{id}`, `probador` | `Conjunto`, `ConjuntoPrenda` (con `zona`) | **Monigote** en Canvas | `feat/conjuntos` |
-| **C · Cuenta y adaptativo** | `splash`, `login`, `registro`, `ajustes` | — (DataStore + Firebase) | Diseño adaptativo + Firebase | `feat/cuenta` |
-| **D · Seguimiento y multimedia** | `calendario`, `estadisticas` | `RegistroUso` | **Gráficos** + **notificaciones** + foto y color dominante · *Opcional:* recorte del fondo | `feat/seguimiento` |
+| **A SUSU · Armario y prendas** (integrador) | `armario`, `prenda/{id}`, `prenda/nueva` | `Prenda`, `CatalogoItem` | **Escáner** de etiqueta (ML Kit) | `feat/armario` |
+| **B MARCOS · Conjuntos y probador** | `conjuntos`, `conjunto/{id}`, `probador` | `Conjunto`, `ConjuntoPrenda` (con `zona`) | **Monigote** en Canvas | `feat/conjuntos` |
+| **C MATEO · Cuenta y adaptativo** | `splash`, `login`, `registro`, `ajustes` | — (DataStore + Firebase) | Diseño adaptativo + Firebase | `feat/cuenta` |
+| **D ANTONIO · Seguimiento y multimedia** | `calendario`, `estadisticas` | `RegistroUso` | **Gráficos** + **notificaciones** + foto y color dominante · *Opcional:* recorte del fondo | `feat/seguimiento` |
 
 **Dependencias entre bloques** (quién espera a quién):
 
