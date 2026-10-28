@@ -1,10 +1,40 @@
-# Sustituir los @usuario por los de GitHub de cada uno.
-# La última regla que coincide gana.
-*                                   @USUARIO_A
-app/src/main/java/com/romdress/app/ui/armario/      @USUARIO_A
-app/src/main/java/com/romdress/app/ui/conjuntos/    @USUARIO_B
-app/src/main/java/com/romdress/app/ui/probador/     @USUARIO_B
-app/src/main/java/com/romdress/app/ui/cuenta/       @USUARIO_C
-app/src/main/java/com/romdress/app/ui/ajustes/      @USUARIO_C
-app/src/main/java/com/romdress/app/ui/calendario/   @USUARIO_D
-app/src/main/java/com/romdress/app/ui/estadisticas/ @USUARIO_D
+# Propietarios por bloque. La última regla que coincide gana.
+# A Susu @susufbm · B Marcos @marcosgaarciiia · C Mateo @matteoconcio · D Antonio @Tonsete
+
+# Por defecto, el integrador (A) revisa todo
+*                                                           @susufbm
+
+# A · Armario y prendas
+app/src/main/java/com/romdress/app/domain/                  @susufbm
+app/src/main/java/com/romdress/app/data/local/Prenda*       @susufbm
+app/src/main/java/com/romdress/app/data/local/Catalogo*     @susufbm
+app/src/main/java/com/romdress/app/data/PrendaRepository.kt @susufbm
+app/src/main/java/com/romdress/app/data/CatalogoRepository.kt @susufbm
+app/src/main/java/com/romdress/app/ui/navigation/           @susufbm
+app/src/main/java/com/romdress/app/ui/screens/armario/      @susufbm
+app/src/main/java/com/romdress/app/ui/screens/prenda/       @susufbm
+
+# B · Conjuntos y probador
+app/src/main/java/com/romdress/app/data/local/Conjunto*     @marcosgaarciiia
+app/src/main/java/com/romdress/app/data/ConjuntoRepository.kt @marcosgaarciiia
+app/src/main/java/com/romdress/app/ui/screens/conjuntos/    @marcosgaarciiia
+app/src/main/java/com/romdress/app/ui/screens/probador/     @marcosgaarciiia
+
+# C · Cuenta y adaptativo
+app/src/main/java/com/romdress/app/data/remote/             @matteoconcio
+app/src/main/java/com/romdress/app/data/preferences/        @matteoconcio
+app/src/main/java/com/romdress/app/data/AuthRepository*     @matteoconcio
+app/src/main/java/com/romdress/app/ui/screens/cuenta/       @matteoconcio
+app/src/main/java/com/romdress/app/ui/screens/ajustes/      @matteoconcio
+
+# D · Seguimiento y multimedia
+app/src/main/java/com/romdress/app/data/local/RegistroUso*  @Tonsete
+app/src/main/java/com/romdress/app/data/RegistroUsoRepository.kt @Tonsete
+app/src/main/java/com/romdress/app/ui/screens/calendario/   @Tonsete
+app/src/main/java/com/romdress/app/ui/screens/estadisticas/ @Tonsete
+app/src/main/java/com/romdress/app/work/                    @Tonsete
+
+# Compartidos: cualquiera puede tocarlos, revisa A
+app/src/main/java/com/romdress/app/data/local/RomDressDatabase.kt @susufbm
+app/src/main/java/com/romdress/app/di/                      @susufbm
+app/src/main/java/com/romdress/app/ui/components/           @susufbm
