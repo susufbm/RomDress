@@ -20,10 +20,41 @@ SDK mínimo: 26 (Android 8).
 
 | Bloque | Persona | Rama |
 |---|---|---|
-| A · Armario y prendas (integrador) | | `feat/armario` |
-| B · Conjuntos y probador | | `feat/conjuntos` |
-| C · Cuenta y adaptativo | | `feat/cuenta` |
-| D · Seguimiento y multimedia | | `feat/seguimiento` |
+| A · Armario y prendas (integrador) | Susu | `feat/armario` |
+| B · Conjuntos y probador | Marcos | `feat/conjuntos` |
+| C · Cuenta y adaptativo | Mateo | `feat/cuenta` |
+| D · Seguimiento y multimedia | Antonio | `feat/seguimiento` |
+
+## Cómo arrancar
+
+1. Clona el repo y ábrelo en Android Studio (`File → Open`, la carpeta con `settings.gradle.kts`).
+2. Si pide instalar **Android SDK Platform 37**, acepta (`compileSdk = 37`).
+3. **Sync** (icono del elefante). La primera vez tarda varios minutos: baja Hilt, Room, Navigation y KSP.
+4. ▶ en un emulador (Pixel, API 35 o 36) o en tu móvil con depuración USB.
+5. Comprueba que puedes dar de alta una prenda y que al girar el móvil el formulario no se borra.
+
+Crea tu rama desde `main` (`git checkout -b feat/<tu-bloque> main`) y añade tus rutas en `ui/navigation/Screens.kt` y tu `composable<>` en `NavigationWrapper.kt`. `Prenda`, `PrendaDao` y `PrendaRepository` son del bloque A: si necesitas un campo nuevo, abre un Issue.
+
+## Estructura
+
+```
+app/src/main/java/com/romdress/app/
+├── RomDressApplication.kt   @HiltAndroidApp
+├── MainActivity.kt          @AndroidEntryPoint → NavigationWrapper()
+├── domain/                  modelos que ve la UI (Prenda, Categoria, Zona, Temporada, Estilo)
+├── data/
+│   ├── local/               Room: PrendaEntity, PrendaDao, PrendaMappers, RomDressDatabase
+│   └── PrendaRepository.kt  devuelve Prenda, nunca PrendaEntity
+├── di/DatabaseModule.kt     Hilt: provee la BD y los DAO
+└── ui/
+    ├── navigation/          Screens.kt (rutas @Serializable) · NavigationWrapper.kt (NavHost)
+    ├── components/          PrendaCard, EstadoVacio, ColorUtils
+    └── screens/
+        ├── armario/         ArmarioScreen · ArmarioViewModel · ArmarioUiState
+        └── prenda/          PrendaDetalleScreen/ViewModel · PrendaFormScreen/ViewModel
+```
+
+Cada bloque añade sus entidades y DAO en `data/local/`, su repositorio en `data/`, y sus pantallas en `ui/screens/<bloque>/`. `RomDressDatabase.kt` es el único fichero compartido: cada uno añade su entidad y sube la versión por Issue (B = v2, D = v3).
 
 ## Reglas del repositorio
 

@@ -1,0 +1,13 @@
+package com.romdress.app.ui.navigation
+
+import kotlinx.serialization.Serializable
+
+/**
+ * Rutas tipadas de Navigation Compose. Nada de cadenas "prenda/{id}":
+ * los parámetros van en el constructor y se leen con toRoute<...>().
+ * Cada bloque añade aquí sus rutas (B: Conjuntos, Probador · C: Splash, Login… · D: Calendario, Estadisticas).
+ */
+@Serializable data object Armario
+@Serializable data class PrendaDetalle(val id: Long)
+/** id == null → alta; id → edición. */
+@Serializable data class PrendaForm(val id: Long? = null)
