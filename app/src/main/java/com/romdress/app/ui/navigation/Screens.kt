@@ -11,3 +11,9 @@ import kotlinx.serialization.Serializable
 @Serializable data class PrendaDetalle(val id: Long)
 /** id == null → alta; id → edición. */
 @Serializable data class PrendaForm(val id: Long? = null)
+
+// ---- Bloque B · Conjuntos y probador ----
+@Serializable data object Conjuntos
+@Serializable data class ConjuntoDetalle(val id: Long)
+/** conjuntoId == null → el probador abre con el primer conjunto de la lista. */
+@Serializable data class Probador(val conjuntoId: Long? = null)
