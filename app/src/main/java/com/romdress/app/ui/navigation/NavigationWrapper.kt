@@ -1,20 +1,16 @@
 package com.romdress.app.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.romdress.app.ui.screens.armario.ArmarioScreen
+import com.romdress.app.ui.screens.cuenta.LoginScreen
+import com.romdress.app.ui.screens.cuenta.RegistroScreen
 import com.romdress.app.ui.screens.cuenta.SplashScreen
 import com.romdress.app.ui.screens.prenda.PrendaDetalleScreen
 import com.romdress.app.ui.screens.prenda.PrendaFormScreen
-import com.romdress.app.ui.screens.cuenta.LoginScreen
 
 /**
  * NavHost de la app. Arranca en Splash, que decide entre Login y Armario.
@@ -47,10 +43,13 @@ fun NavigationWrapper() {
             )
         }
         composable<Registro> {
-            // Provisional: se sustituye por RegistroScreen en el paso 5.
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Registro (próximamente)")
-            }
+            RegistroScreen(
+                // Tras registrarse la sesión ya está iniciada: se quitan Login y Registro de la pila.
+                onRegistroCorrecto = {
+                    navController.navigate(Armario) { popUpTo<Login> { inclusive = true } }
+                },
+                onVolver = { navController.popBackStack() },
+            )
         }
 
         // ---- Bloque A · Armario y prendas ----
