@@ -14,6 +14,7 @@ import com.romdress.app.ui.screens.armario.ArmarioScreen
 import com.romdress.app.ui.screens.cuenta.SplashScreen
 import com.romdress.app.ui.screens.prenda.PrendaDetalleScreen
 import com.romdress.app.ui.screens.prenda.PrendaFormScreen
+import com.romdress.app.ui.screens.cuenta.LoginScreen
 
 /**
  * NavHost de la app. Arranca en Splash, que decide entre Login y Armario.
@@ -38,9 +39,17 @@ fun NavigationWrapper() {
             )
         }
         composable<Login> {
-            // Provisional: se sustituye por LoginScreen en el paso 4.
+            LoginScreen(
+                onLoginCorrecto = {
+                    navController.navigate(Armario) { popUpTo<Login> { inclusive = true } }
+                },
+                onIrARegistro = { navController.navigate(Registro) },
+            )
+        }
+        composable<Registro> {
+            // Provisional: se sustituye por RegistroScreen en el paso 5.
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Login (próximamente)")
+                Text("Registro (próximamente)")
             }
         }
 
