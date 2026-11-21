@@ -11,3 +11,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class PrendaDetalle(val id: Long)
 /** id == null → alta; id → edición. */
 @Serializable data class PrendaForm(val id: Long? = null)
+
+// ---- Bloque C · Cuenta ----
+@Serializable data object Splash
+@Serializable data object Login
+@Serializable data object Registro
