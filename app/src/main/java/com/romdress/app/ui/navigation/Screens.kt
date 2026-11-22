@@ -16,3 +16,4 @@ import kotlinx.serialization.Serializable
 @Serializable data object Splash
 @Serializable data object Login
 @Serializable data object Registro
+@Serializable data object Ajustes
