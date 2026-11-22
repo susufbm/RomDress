@@ -56,7 +56,6 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
             }
             composable<Ajustes> {
                 AjustesScreen(
-                    onVolver = { navController.popBackStack() },
                     onSesionCerrada = {
                         // Se vacía toda la pila: tras cerrar sesión, «atrás» no puede volver al armario.
                         navController.navigate(Login) { popUpTo(navController.graph.id) { inclusive = true } }

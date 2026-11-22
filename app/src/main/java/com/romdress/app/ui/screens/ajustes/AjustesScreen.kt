@@ -10,14 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -39,10 +35,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Moneda
 import com.romdress.app.domain.Tema
 
+/**
+ * Pestaña de ajustes. Al ser un destino de la barra inferior no lleva flecha «atrás»:
+ * se sale con la propia barra o con el botón atrás del sistema.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AjustesScreen(
-    onVolver: () -> Unit,
     onSesionCerrada: () -> Unit,
     viewModel: AjustesViewModel = hiltViewModel(),
 ) {
@@ -51,14 +50,7 @@ fun AjustesScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Ajustes") },
-                navigationIcon = {
-                    IconButton(onClick = onVolver) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                },
-            )
+            TopAppBar(title = { Text("Ajustes") })
         },
     ) { innerPadding ->
         Column(
