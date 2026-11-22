@@ -11,6 +11,7 @@ import com.romdress.app.ui.screens.cuenta.RegistroScreen
 import com.romdress.app.ui.screens.cuenta.SplashScreen
 import com.romdress.app.ui.screens.prenda.PrendaDetalleScreen
 import com.romdress.app.ui.screens.prenda.PrendaFormScreen
+import com.romdress.app.ui.screens.ajustes.AjustesScreen
 
 /**
  * NavHost de la app. Arranca en Splash, que decide entre Login y Armario.
@@ -51,12 +52,22 @@ fun NavigationWrapper() {
                 onVolver = { navController.popBackStack() },
             )
         }
+        composable<Ajustes> {
+            AjustesScreen(
+                onVolver = { navController.popBackStack() },
+                onSesionCerrada = {
+                    // Se vacía toda la pila: tras cerrar sesión, «atrás» no puede volver al armario.
+                    navController.navigate(Login) { popUpTo(navController.graph.id) { inclusive = true } }
+                },
+            )
+        }
 
         // ---- Bloque A · Armario y prendas ----
         composable<Armario> {
             ArmarioScreen(
                 onPrendaClick = { id -> navController.navigate(PrendaDetalle(id)) },
                 onNuevaPrenda = { navController.navigate(PrendaForm()) },
+                onAjustes = { navController.navigate(Ajustes) },
             )
         }
         composable<PrendaDetalle> { backStackEntry ->
