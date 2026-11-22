@@ -33,30 +33,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Categoria
 import com.romdress.app.ui.components.EstadoVacio
 import com.romdress.app.ui.components.PrendaCard
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.IconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ArmarioScreen(
     onPrendaClick: (Long) -> Unit,
     onNuevaPrenda: () -> Unit,
-    onAjustes: () -> Unit,
     viewModel: ArmarioViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Mi armario") },
-                actions = {
-                    // Provisional (bloque C): acceso a ajustes hasta que esté la barra inferior.
-                    IconButton(onClick = onAjustes) {
-                        Icon(Icons.Default.Settings, contentDescription = "Ajustes")
-                    }
-                },
-            )
+        topBar = { TopAppBar(title = { Text("Mi armario") }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = onNuevaPrenda) {
+                Icon(Icons.Default.Add, contentDescription = "Añadir prenda")
+            }
         },
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {

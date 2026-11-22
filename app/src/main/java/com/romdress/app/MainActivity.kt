@@ -7,6 +7,8 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,13 +22,14 @@ import javax.inject.Inject
 /**
  * Única Activity de la app. @AndroidEntryPoint permite que las pantallas que cuelgan
  * de ella obtengan sus ViewModels con hiltViewModel().
- * Aquí se aplica el tema elegido en ajustes (bloque C) a toda la app.
+ * Aquí se aplican el tema elegido en ajustes y el tamaño de ventana (bloque C).
  */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var ajustesRepository: AjustesRepository
 
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -38,8 +41,7 @@ class MainActivity : ComponentActivity() {
                 Tema.SISTEMA -> isSystemInDarkTheme()
             }
 
-            // Los iconos de la barra de estado siguen al tema de la app, no al del sistema
-            // (si no, con tema oscuro forzado y móvil en claro, los iconos quedarían invisibles).
+            // Los iconos de la barra de estado siguen al tema de la app, no al del sistema.
             LaunchedEffect(oscuro) {
                 enableEdgeToEdge(
                     statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { oscuro },
@@ -47,8 +49,11 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
+            // Se recalcula sola al girar el móvil o al cambiar el tamaño de la ventana.
+            val tamanoVentana = calculateWindowSizeClass(this)
+
             RomDressTheme(darkTheme = oscuro) {
-                NavigationWrapper()
+                NavigationWrapper(anchoVentana = tamanoVentana.widthSizeClass)
             }
         }
     }
