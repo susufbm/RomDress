@@ -1,19 +1,22 @@
 # Bloque B · Conjuntos y probador — notas de diseño
 
-Diseño de la semana 1 y decisiones de las semanas 2-4. Sirve de base para el apartado 3 de la memoria (Base de datos).
+Diseño de la semana 1 y decisiones de las semanas 2-6. Sirve de base para el apartado 3 de la memoria (Base de datos).
 
-## Monigote: zonas en coordenadas relativas
+## Monigote en Compose Canvas
 
-Lienzo de proporción 1:2 (ancho:alto). La silueta del probador v1 es `res/drawable/silueta_monigote.xml` (100 × 200). Las zonas, en fracciones del lienzo, están en `ui/screens/probador/SiluetaMonigote.kt`:
+El monigote se dibuja con `Canvas` sobre un lienzo de proporción 1:2 (ancho:alto). Cada zona es un `Path` que se rellena con el color de la prenda que la ocupa (`Prenda.color`); las zonas vacías van en el color neutro del tema y todas llevan contorno, para que una prenda blanca se vea sobre fondo blanco.
 
-| Zona | left | top | right | bottom |
-|---|---|---|---|---|
-| Cabeza | 0.36 | 0.00 | 0.64 | 0.15 |
-| Torso | 0.17 | 0.17 | 0.83 | 0.50 |
-| Piernas | 0.28 | 0.50 | 0.72 | 0.88 |
-| Pies | 0.26 | 0.88 | 0.74 | 0.97 |
+- **Siluetas** (`ui/screens/probador/Silueta.kt`). No se dibujan a mano: cada `TipoSilueta` es una línea con cinco medidas relativas al ancho (radio de la cabeza, hombros, cintura, brazo y tobillo), y `geometria(size)` genera los cuatro `Path` para el tamaño real. Hay tres: clásica, esbelta y ancha.
+- **Alturas comunes** (fracciones del alto): cabeza centrada en 0.075, hombros en 0.18, cintura en 0.50, tobillos en 0.88 y suelo en 0.955. Los brazos son parte de la zona del torso (las mangas).
+- **Miniaturas**: `Path.getBounds()` da el rectángulo de cada zona, y la miniatura de la prenda se coloca a la derecha del monigote, a la altura del centro de su zona.
+- **Una sola función de dibujo** (`DrawScope.dibujarMonigote`) para la pantalla y para la imagen que se comparte, así las dos salen iguales.
+- La silueta se elige de momento en el propio probador y se guarda en `SavedStateHandle`. Cuando el bloque C añada «Silueta» a Ajustes, se leerá de `AjustesRepository`.
 
-Para pintar, se multiplica cada valor por el ancho o el alto reales. El probador v1 (Box + `offset`) y el Canvas de la semana 5 usan la misma tabla.
+## Compartir el monigote
+
+`CompartirMonigote` dibuja el monigote en un `ImageBitmap` de 1080 × 1350 con `CanvasDrawScope` (nombre del conjunto, monigote, muestra de color y nombre de cada prenda), lo guarda como PNG en `cache/compartir/` y devuelve una `Uri` de `FileProvider`. La pantalla lanza un `ACTION_SEND` con `FLAG_GRANT_READ_URI_PERMISSION`, así que no hace falta ningún permiso de almacenamiento.
+
+El `FileProvider` (`${applicationId}.fileprovider`, rutas en `res/xml/file_paths.xml`) es único para toda la app: si otro bloque necesita compartir otra carpeta, añade su línea en `file_paths.xml`.
 
 ## Modelo de datos (versión 2 de la BD)
 
