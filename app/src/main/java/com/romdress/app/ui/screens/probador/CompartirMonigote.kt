@@ -36,7 +36,7 @@ import javax.inject.Inject
  * una Uri de FileProvider que otras apps pueden leer.
  */
 class CompartirMonigote @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
 
     suspend fun crearImagen(conjunto: Conjunto, silueta: TipoSilueta): Uri = withContext(Dispatchers.Default) {
@@ -52,7 +52,8 @@ class CompartirMonigote @Inject constructor(
             // Título
             drawIntoCanvas { lienzo ->
                 val canvas = lienzo.nativeCanvas
-                canvas.drawText(conjunto.nombre, MARGEN, 110f, texto(64f, negrita = true))
+                val pincel = texto(64f, negrita = true)
+                canvas.drawText(ajustar(conjunto.nombre, pincel, ANCHO - 2 * MARGEN), MARGEN, 110f, pincel)
             }
 
             // Monigote
@@ -80,8 +81,11 @@ class CompartirMonigote @Inject constructor(
                 )
                 drawIntoCanvas { lienzo ->
                     val canvas = lienzo.nativeCanvas
-                    canvas.drawText(zona.etiqueta, xTexto + 95f, centroY - 8f, texto(30f, colorTexto = COLOR_SECUNDARIO))
-                    canvas.drawText(recortar(prenda.nombre, 16), xTexto + 95f, centroY + 32f, texto(40f))
+                    val xNombre = xTexto + 95f
+                    val anchoLibre = ANCHO - MARGEN - xNombre
+                    canvas.drawText(zona.etiqueta, xNombre, centroY - 8f, texto(30f, colorTexto = COLOR_SECUNDARIO))
+                    val pincel = texto(40f)
+                    canvas.drawText(ajustar(prenda.nombre, pincel, anchoLibre), xNombre, centroY + 32f, pincel)
                 }
             }
 
@@ -106,7 +110,12 @@ class CompartirMonigote @Inject constructor(
         if (negrita) typeface = Typeface.DEFAULT_BOLD
     }
 
-    private fun recortar(texto: String, max: Int) = if (texto.length <= max) texto else texto.take(max - 1) + "…"
+    /** Recorta el texto con «…» para que no pase de [ancho] píxeles con ese pincel. */
+    private fun ajustar(texto: String, pincel: Paint, ancho: Float): String {
+        if (pincel.measureText(texto) <= ancho) return texto
+        val caben = pincel.breakText(texto, true, ancho - pincel.measureText("…"), null)
+        return texto.take(caben).trimEnd() + "…"
+    }
 
     private companion object {
         const val ANCHO = 1080

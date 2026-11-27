@@ -2,14 +2,19 @@ package com.romdress.app.ui.screens.probador
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Share
@@ -34,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.romdress.app.domain.Conjunto
 import com.romdress.app.ui.components.EstadoVacio
 
 /**
@@ -88,64 +94,105 @@ fun ProbadorScreen(
                     textoBoton = "Crear conjunto",
                     onClick = onIrAConjuntos,
                 )
-                else -> Column(Modifier.fillMaxSize()) {
-                    // Elegir conjunto
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(state.conjuntos, key = { it.id }) { conjunto ->
-                            FilterChip(
-                                selected = conjunto.id == seleccionado.id,
-                                onClick = { viewModel.elegir(conjunto) },
-                                label = { Text(conjunto.nombre) },
+                // En horizontal (o tablet) el monigote va a la izquierda y los controles a la derecha:
+                // en vertical no cabría a lo alto.
+                else -> BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val horizontal = maxWidth > maxHeight
+                    if (horizontal) {
+                        Row(Modifier.fillMaxSize()) {
+                            MonigoteConMiniaturas(
+                                conjunto = seleccionado,
+                                silueta = state.silueta,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .padding(16.dp),
                             )
+                            Column(
+                                Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .verticalScroll(rememberScrollState()),
+                            ) {
+                                Selectores(state, seleccionado, viewModel::elegir, viewModel::elegirSilueta)
+                                PieProbador(seleccionado, onVerConjunto)
+                            }
                         }
-                    }
-
-                    // Elegir silueta (provisional hasta que esté en Ajustes)
-                    SingleChoiceSegmentedButtonRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                    ) {
-                        TipoSilueta.entries.forEachIndexed { i, tipo ->
-                            SegmentedButton(
-                                selected = tipo == state.silueta,
-                                onClick = { viewModel.elegirSilueta(tipo) },
-                                shape = SegmentedButtonDefaults.itemShape(i, TipoSilueta.entries.size),
-                                label = { Text(tipo.etiqueta) },
+                    } else {
+                        Column(Modifier.fillMaxSize()) {
+                            Selectores(state, seleccionado, viewModel::elegir, viewModel::elegirSilueta)
+                            MonigoteConMiniaturas(
+                                conjunto = seleccionado,
+                                silueta = state.silueta,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
                             )
+                            PieProbador(seleccionado, onVerConjunto)
                         }
-                    }
-
-                    MonigoteConMiniaturas(
-                        conjunto = seleccionado,
-                        silueta = state.silueta,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                    )
-
-                    if (seleccionado.prendas.isEmpty()) {
-                        Text(
-                            text = "Este conjunto aún no tiene prendas",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
-                        )
-                    }
-                    OutlinedButton(
-                        onClick = { onVerConjunto(seleccionado.id) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                    ) {
-                        Text("Editar «${seleccionado.nombre}»")
                     }
                 }
             }
+        }
+    }
+}
+
+/** Elegir conjunto y silueta (la silueta, provisional hasta que esté en Ajustes). */
+@Composable
+private fun Selectores(
+    state: ProbadorUiState,
+    seleccionado: Conjunto,
+    onElegir: (Conjunto) -> Unit,
+    onElegirSilueta: (TipoSilueta) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(state.conjuntos, key = { it.id }) { conjunto ->
+            FilterChip(
+                selected = conjunto.id == seleccionado.id,
+                onClick = { onElegir(conjunto) },
+                label = { Text(conjunto.nombre) },
+            )
+        }
+    }
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        TipoSilueta.entries.forEachIndexed { i, tipo ->
+            SegmentedButton(
+                selected = tipo == state.silueta,
+                onClick = { onElegirSilueta(tipo) },
+                shape = SegmentedButtonDefaults.itemShape(i, TipoSilueta.entries.size),
+                label = { Text(tipo.etiqueta) },
+            )
+        }
+    }
+}
+
+/** Aviso de conjunto vacío y botón para editarlo. */
+@Composable
+private fun PieProbador(seleccionado: Conjunto, onVerConjunto: (Long) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        if (seleccionado.prendas.isEmpty()) {
+            Text(
+                text = "Este conjunto aún no tiene prendas",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(bottom = 8.dp),
+            )
+        }
+        OutlinedButton(
+            onClick = { onVerConjunto(seleccionado.id) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("Editar «${seleccionado.nombre}»")
         }
     }
 }
