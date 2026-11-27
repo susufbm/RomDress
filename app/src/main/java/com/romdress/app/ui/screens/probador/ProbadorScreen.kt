@@ -1,22 +1,18 @@
 package com.romdress.app.ui.screens.probador
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -25,26 +21,25 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.romdress.app.R
-import com.romdress.app.domain.Conjunto
 import com.romdress.app.ui.components.EstadoVacio
-import com.romdress.app.ui.screens.conjuntos.MiniaturaPrenda
 
 /**
- * Pantalla `probador` v1: la silueta como imagen y, encima, la miniatura de la prenda
- * de cada zona colocada con un Box. En la semana 5 el monigote pasa a Compose Canvas.
+ * Pantalla `probador`: el monigote dibujado con Compose Canvas, cada zona del color de su
+ * prenda y la miniatura al lado. Se elige el conjunto y la silueta, y se puede compartir
+ * el resultado como imagen.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +50,7 @@ fun ProbadorScreen(
     viewModel: ProbadorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
     Scaffold(
         topBar = {
@@ -63,6 +59,21 @@ fun ProbadorScreen(
                 navigationIcon = {
                     IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                    }
+                },
+                actions = {
+                    if (state.seleccionado != null) {
+                        if (state.compartiendo) {
+                            CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), strokeWidth = 2.dp)
+                        } else {
+                            IconButton(onClick = {
+                                viewModel.compartir { uri, nombre ->
+                                    context.startActivity(intentCompartir(uri, nombre))
+                                }
+                            }) {
+                                Icon(Icons.Default.Share, contentDescription = "Compartir el conjunto como imagen")
+                            }
+                        }
                     }
                 },
             )
@@ -78,7 +89,7 @@ fun ProbadorScreen(
                     onClick = onIrAConjuntos,
                 )
                 else -> Column(Modifier.fillMaxSize()) {
-                    // Elegir conjunto desde el probador
+                    // Elegir conjunto
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -92,20 +103,30 @@ fun ProbadorScreen(
                         }
                     }
 
-                    Box(
-                        contentAlignment = Alignment.Center,
+                    // Elegir silueta (provisional hasta que esté en Ajustes)
+                    SingleChoiceSegmentedButtonRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                    ) {
+                        TipoSilueta.entries.forEachIndexed { i, tipo ->
+                            SegmentedButton(
+                                selected = tipo == state.silueta,
+                                onClick = { viewModel.elegirSilueta(tipo) },
+                                shape = SegmentedButtonDefaults.itemShape(i, TipoSilueta.entries.size),
+                                label = { Text(tipo.etiqueta) },
+                            )
+                        }
+                    }
+
+                    MonigoteConMiniaturas(
+                        conjunto = seleccionado,
+                        silueta = state.silueta,
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
                             .padding(16.dp),
-                    ) {
-                        MonigoteV1(
-                            conjunto = seleccionado,
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .aspectRatio(SiluetaMonigote.PROPORCION),
-                        )
-                    }
+                    )
 
                     if (seleccionado.prendas.isEmpty()) {
                         Text(
@@ -125,38 +146,6 @@ fun ProbadorScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-/**
- * Monigote v1: imagen de la silueta + una miniatura cuadrada centrada en cada zona.
- * Las posiciones salen de SiluetaMonigote (coordenadas 0-1) multiplicadas por el tamaño real.
- */
-@Composable
-private fun MonigoteV1(conjunto: Conjunto, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier) {
-        Image(
-            painter = painterResource(R.drawable.silueta_monigote),
-            contentDescription = "Silueta con el conjunto ${conjunto.nombre}",
-            contentScale = ContentScale.FillBounds,
-            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier.fillMaxSize(),
-        )
-        SiluetaMonigote.zonas.forEach { (zona, rect) ->
-            val prenda = conjunto.prendas[zona] ?: return@forEach
-            val anchoZona = maxWidth * rect.width
-            val altoZona = maxHeight * rect.height
-            val lado = minOf(anchoZona, altoZona)
-            MiniaturaPrenda(
-                prenda = prenda,
-                modifier = Modifier
-                    .offset(
-                        x = maxWidth * rect.left + (anchoZona - lado) / 2,
-                        y = maxHeight * rect.top + (altoZona - lado) / 2,
-                    )
-                    .size(lado),
-            )
         }
     }
 }

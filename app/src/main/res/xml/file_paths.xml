@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Carpetas que el FileProvider de la app puede compartir con otras apps.
+  Un único FileProvider para toda la app (authority ${applicationId}.fileprovider):
+  quien necesite compartir otra carpeta (p. ej. las fotos de la cámara, bloque D)
+  añade aquí su línea en vez de declarar un segundo provider.
+-->
+<paths>
+    <!-- Bloque B: imagen del monigote para compartir (se sobrescribe cada vez) -->
+    <cache-path name="compartir" path="compartir/" />
+</paths>
