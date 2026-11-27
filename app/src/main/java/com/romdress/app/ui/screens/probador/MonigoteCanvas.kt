@@ -86,8 +86,11 @@ fun MonigoteConMiniaturas(
             dibujarMonigote(geometria, conjunto, colorVacio, colorContorno)
         }
 
-        // Una miniatura por zona ocupada, centrada en la altura de su zona.
-        val lado = 48.dp
+        // Una miniatura por zona ocupada, centrada en la altura de su zona. La separación
+        // entre zonas es ~1/4 del alto, así que la miniatura se limita a 0.16 del alto para no
+        // pisarse; si el monigote es bajo (móvil en horizontal) solo se pone el nombre en una línea.
+        val compacto = altoMonigote < 260.dp
+        val lado = min(48.dp, altoMonigote * 0.16f)
         geometria.limites.forEach { (zona, rect) ->
             val prenda = conjunto.prendas[zona] ?: return@forEach
             val centroY = with(densidad) { rect.center.y.toDp() }
@@ -99,15 +102,17 @@ fun MonigoteConMiniaturas(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     MiniaturaPrenda(prenda = prenda, modifier = Modifier.size(lado))
                     Column(Modifier.offset(x = 8.dp)) {
-                        Text(
-                            text = zona.etiqueta,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (!compacto) {
+                            Text(
+                                text = zona.etiqueta,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         Text(
                             text = prenda.nombre,
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 2,
+                            style = if (compacto) MaterialTheme.typography.labelSmall else MaterialTheme.typography.bodySmall,
+                            maxLines = if (compacto) 1 else 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
