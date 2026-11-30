@@ -8,10 +8,11 @@ import androidx.room.RoomDatabase
  * por Issue, en este orden: v1 A (Prenda, CatalogoItem) · v2 B (Conjunto, ConjuntoPrenda) · v3 D (RegistroUso).
  */
 @Database(
-    entities = [PrendaEntity::class],
-    version = 1,
+    entities = [PrendaEntity::class, ConjuntoEntity::class, ConjuntoPrendaEntity::class],
+    version = 2,
     exportSchema = true,
 )
 abstract class RomDressDatabase : RoomDatabase() {
     abstract fun prendaDao(): PrendaDao
+    abstract fun conjuntoDao(): ConjuntoDao
 }
