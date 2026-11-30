@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +49,7 @@ import com.romdress.app.ui.components.toComposeColor
 @Composable
 fun PrendaFormScreen(
     onGuardado: () -> Unit,
+    onEscanear: () -> Unit,
     viewModel: PrendaFormViewModel = hiltViewModel(),
 ) {
     val nombre by viewModel.nombre.collectAsStateWithLifecycle()
@@ -53,6 +57,8 @@ fun PrendaFormScreen(
     val color by viewModel.color.collectAsStateWithLifecycle()
     val tienda by viewModel.tienda.collectAsStateWithLifecycle()
     val referencia by viewModel.referencia.collectAsStateWithLifecycle()
+    val codigoBarras by viewModel.codigoBarras.collectAsStateWithLifecycle()
+    val mensajeCatalogo by viewModel.mensajeCatalogo.collectAsStateWithLifecycle()
     val precio by viewModel.precio.collectAsStateWithLifecycle()
     val temporada by viewModel.temporada.collectAsStateWithLifecycle()
     val estilo by viewModel.estilo.collectAsStateWithLifecycle()
@@ -71,6 +77,37 @@ fun PrendaFormScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Vía 2 de alta: escanear la etiqueta y buscar en el catálogo. Sin cámara, el código se escribe a mano.
+            Seccion("Etiqueta")
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                OutlinedTextField(
+                    value = codigoBarras,
+                    onValueChange = viewModel::onCodigoBarras,
+                    label = { Text("Código de barras") },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(onClick = viewModel::buscarEnCatalogo, enabled = codigoBarras.isNotBlank()) {
+                    Text("Buscar")
+                }
+            }
+            Button(onClick = onEscanear, modifier = Modifier.fillMaxWidth()) {
+                Text("Escanear etiqueta")
+            }
+            mensajeCatalogo?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (it.startsWith("Encontrada")) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                )
+            }
+
+            Seccion("Prenda")
             OutlinedTextField(
                 value = nombre,
                 onValueChange = viewModel::onNombre,
