@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -81,6 +82,10 @@ dependencies {
 
     // DataStore (bloque C: sesión local y ajustes)
     implementation(libs.androidx.datastore.preferences)
+
+    // Firebase (bloque C). Con el BoM no se pone versión en cada librería.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 
     // Tests
     testImplementation(libs.junit)
