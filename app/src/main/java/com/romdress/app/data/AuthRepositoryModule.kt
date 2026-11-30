@@ -8,7 +8,7 @@ import javax.inject.Singleton
 
 /**
  * Le dice a Hilt qué implementación usar cuando alguien pide un AuthRepository.
- * Para pasar a Firebase: cambiar AuthRepositoryLocal por AuthRepositoryFirebase. Nada más.
+ * Ahora es Firebase; para volver a la versión local (sin red), cambiar por AuthRepositoryLocal.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -16,5 +16,5 @@ abstract class AuthRepositoryModule {
 
     @Binds
     @Singleton
-    abstract fun bindAuthRepository(impl: AuthRepositoryLocal): AuthRepository
+    abstract fun bindAuthRepository(impl: AuthRepositoryFirebase): AuthRepository
 }
