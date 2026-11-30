@@ -13,7 +13,6 @@ import com.romdress.app.domain.Prenda
 import com.romdress.app.domain.Temporada
 import com.romdress.app.ui.navigation.PrendaForm
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -74,17 +73,12 @@ class PrendaFormViewModel @Inject constructor(
         } else if (id != null) {
             viewModelScope.launch { original = repo.getById(id).first() }
         }
+    }
 
-        // Resultado del escáner: EscanerScreen lo deja en "codigoEscaneado" y vuelve atrás.
-        viewModelScope.launch {
-            savedStateHandle.getStateFlow<String?>("codigoEscaneado", null)
-                .filterNotNull()
-                .collect { codigo ->
-                    savedStateHandle["codigoEscaneado"] = null
-                    savedStateHandle["codigoBarras"] = codigo
-                    buscarEnCatalogo()
-                }
-        }
+    /** Código leído por EscanerScreen (llega por la entrada de navegación, ver NavigationWrapper). */
+    fun onCodigoEscaneado(codigo: String) {
+        savedStateHandle["codigoBarras"] = codigo.trim()
+        buscarEnCatalogo()
     }
 
     fun onNombre(v: String) { savedStateHandle["nombre"] = v; savedStateHandle["errorNombre"] = null }

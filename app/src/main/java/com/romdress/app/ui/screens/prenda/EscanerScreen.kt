@@ -116,19 +116,21 @@ private fun VistaCamara(onCodigoLeido: (String) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Solo formatos de etiqueta de tienda: EAN-13/8, UPC, Code 128. Menos formatos = menos falsos positivos.
+    // Solo EAN/UPC (los de las etiquetas de tienda). Code 128 y QR se dejan fuera: dan falsos positivos
+    // con cualquier textura a rayas (un teclado, una persiana).
     val scanner = remember {
         BarcodeScanning.getClient(
             BarcodeScannerOptions.Builder()
                 .setBarcodeFormats(
                     Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8,
                     Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E,
-                    Barcode.FORMAT_CODE_128,
                 )
                 .build(),
         )
     }
-    // Evita devolver el mismo código varias veces mientras la cámara sigue enfocándolo.
+    // Se exige leer el MISMO código en dos frames seguidos antes de darlo por bueno,
+    // y se entrega una sola vez aunque la cámara siga enfocándolo.
+    var ultimoLeido by remember { mutableStateOf<String?>(null) }
     var entregado by remember { mutableStateOf(false) }
 
     val controller = remember {
@@ -138,9 +140,14 @@ private fun VistaCamara(onCodigoLeido: (String) -> Unit) {
                 ContextCompat.getMainExecutor(context),
                 MlKitAnalyzer(listOf(scanner), COORDINATE_SYSTEM_VIEW_REFERENCED, ContextCompat.getMainExecutor(context)) { result ->
                     val codigo = result?.getValue(scanner)?.firstOrNull()?.rawValue
+                        ?.takeIf { it.length in 8..13 && it.all(Char::isDigit) }
                     if (codigo != null && !entregado) {
-                        entregado = true
-                        onCodigoLeido(codigo)
+                        if (codigo == ultimoLeido) {
+                            entregado = true
+                            onCodigoLeido(codigo)
+                        } else {
+                            ultimoLeido = codigo
+                        }
                     }
                 },
             )

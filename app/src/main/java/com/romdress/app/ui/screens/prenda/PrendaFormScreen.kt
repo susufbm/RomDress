@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -50,8 +51,18 @@ import com.romdress.app.ui.components.toComposeColor
 fun PrendaFormScreen(
     onGuardado: () -> Unit,
     onEscanear: () -> Unit,
+    codigoEscaneado: String? = null,
+    onCodigoConsumido: () -> Unit = {},
     viewModel: PrendaFormViewModel = hiltViewModel(),
 ) {
+    // Resultado del escáner: se entrega al ViewModel una sola vez y se limpia de la entrada de navegación.
+    LaunchedEffect(codigoEscaneado) {
+        codigoEscaneado?.let {
+            viewModel.onCodigoEscaneado(it)
+            onCodigoConsumido()
+        }
+    }
+
     val nombre by viewModel.nombre.collectAsStateWithLifecycle()
     val categoria by viewModel.categoria.collectAsStateWithLifecycle()
     val color by viewModel.color.collectAsStateWithLifecycle()

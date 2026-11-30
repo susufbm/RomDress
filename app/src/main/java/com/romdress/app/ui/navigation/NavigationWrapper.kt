@@ -2,6 +2,8 @@ package com.romdress.app.ui.navigation
 
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -81,8 +83,15 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
                     onVolver = { navController.popBackStack() },
                 )
             }
-            composable<PrendaForm> {
+            composable<PrendaForm> { entrada ->
+                // El resultado del escáner llega al SavedStateHandle de ESTA entrada de la pila
+                // (distinto del que Hilt inyecta en el ViewModel): se lee aquí y se pasa a la pantalla.
+                val codigoEscaneado by entrada.savedStateHandle
+                    .getStateFlow<String?>("codigoEscaneado", null)
+                    .collectAsStateWithLifecycle()
                 PrendaFormScreen(
+                    codigoEscaneado = codigoEscaneado,
+                    onCodigoConsumido = { entrada.savedStateHandle["codigoEscaneado"] = null },
                     onGuardado = { navController.popBackStack() },
                     onEscanear = { navController.navigate(Escaner) },
                 )
