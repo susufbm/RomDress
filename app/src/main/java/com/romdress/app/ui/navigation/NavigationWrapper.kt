@@ -13,6 +13,7 @@ import com.romdress.app.ui.screens.conjuntos.ConjuntosScreen
 import com.romdress.app.ui.screens.cuenta.LoginScreen
 import com.romdress.app.ui.screens.cuenta.RegistroScreen
 import com.romdress.app.ui.screens.cuenta.SplashScreen
+import com.romdress.app.ui.screens.prenda.EscanerScreen
 import com.romdress.app.ui.screens.prenda.PrendaDetalleScreen
 import com.romdress.app.ui.screens.prenda.PrendaFormScreen
 import com.romdress.app.ui.screens.probador.ProbadorScreen
@@ -81,7 +82,20 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
                 )
             }
             composable<PrendaForm> {
-                PrendaFormScreen(onGuardado = { navController.popBackStack() })
+                PrendaFormScreen(
+                    onGuardado = { navController.popBackStack() },
+                    onEscanear = { navController.navigate(Escaner) },
+                )
+            }
+            composable<Escaner> {
+                EscanerScreen(
+                    onCodigoLeido = { codigo ->
+                        // El resultado va al SavedStateHandle de PrendaForm (la entrada anterior de la pila).
+                        navController.previousBackStackEntry?.savedStateHandle?.set("codigoEscaneado", codigo)
+                        navController.popBackStack()
+                    },
+                    onVolver = { navController.popBackStack() },
+                )
             }
 
             // ---- Bloque B · Conjuntos y probador ----
