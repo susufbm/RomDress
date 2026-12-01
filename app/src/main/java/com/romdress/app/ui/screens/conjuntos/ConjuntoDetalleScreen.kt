@@ -13,12 +13,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -46,7 +48,8 @@ import com.romdress.app.domain.Zona
 
 /**
  * Pantalla `conjunto/{id}`: las cuatro zonas con su prenda. Desde aquí se elige o cambia
- * la prenda de cada zona, se marca como favorito, se renombra, se borra y se abre en el probador.
+ * la prenda de cada zona, se marca como favorito, se renombra, se borra, se abre en el probador
+ * y se apunta en el calendario de hoy («me lo he puesto hoy»), con las veces que se ha usado.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,6 +65,7 @@ fun ConjuntoDetalleScreen(
     var zonaEnSelector by rememberSaveable { mutableStateOf<String?>(null) }
     var mostrarRenombrar by rememberSaveable { mutableStateOf(false) }
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
+    var confirmarCambioHoy by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -104,6 +108,19 @@ fun ConjuntoDetalleScreen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    item(key = "uso") {
+                        UsoTarjeta(
+                            vecesUsado = state.vecesUsado,
+                            puestoHoy = state.puestoHoy,
+                            onPonermeloHoy = {
+                                if (state.otroConjuntoHoy) {
+                                    confirmarCambioHoy = true
+                                } else {
+                                    viewModel.ponermeloHoy()
+                                }
+                            },
+                        )
+                    }
                     items(Zona.entries, key = { it.name }) { zona ->
                         ZonaFila(
                             zona = zona,
@@ -150,6 +167,23 @@ fun ConjuntoDetalleScreen(
                 viewModel.renombrar(nombre)
             },
             onCancelar = { mostrarRenombrar = false },
+        )
+    }
+
+    if (confirmarCambioHoy) {
+        AlertDialog(
+            onDismissRequest = { confirmarCambioHoy = false },
+            title = { Text("¿Cambiar el conjunto de hoy?") },
+            text = { Text("Hoy ya tienes apuntado otro conjunto en el calendario. Se sustituirá por este.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmarCambioHoy = false
+                    viewModel.ponermeloHoy()
+                }) { Text("Cambiar") }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmarCambioHoy = false }) { Text("Cancelar") }
+            },
         )
     }
 
@@ -210,6 +244,39 @@ private fun ZonaFila(
                 if (prenda != null) {
                     TextButton(onClick = onQuitar) { Text("Quitar") }
                 }
+            }
+        }
+    }
+}
+
+/** Veces usado y botón para apuntar el conjunto en el calendario de hoy. */
+@Composable
+private fun UsoTarjeta(
+    vecesUsado: Int,
+    puestoHoy: Boolean,
+    onPonermeloHoy: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        ) {
+            Text(
+                text = when (vecesUsado) {
+                    0 -> "Aún no te lo has puesto"
+                    1 -> "Usado 1 vez"
+                    else -> "Usado $vecesUsado veces"
+                },
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+            if (puestoHoy) {
+                OutlinedButton(onClick = {}, enabled = false) {
+                    Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text("Puesto hoy", Modifier.padding(start = 6.dp))
+                }
+            } else {
+                Button(onClick = onPonermeloHoy) { Text("Me lo he puesto hoy") }
             }
         }
     }
