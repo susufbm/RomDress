@@ -3,13 +3,16 @@ package com.romdress.app.data.fotos
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Matrix
 import android.net.Uri
 import androidx.core.content.FileProvider
+import androidx.exifinterface.media.ExifInterface
 import androidx.palette.graphics.Palette
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.InputStream
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
@@ -37,20 +40,23 @@ class AlmacenFotos @Inject constructor(
     /** La cámara ya escribió la foto en [ruta]: la reduce, la vuelve a guardar y saca su color. null si la foto está vacía. */
     suspend fun procesarFotoCamara(ruta: String): FotoGuardada? = withContext(Dispatchers.IO) {
         val fichero = File(ruta)
-        val bitmap = decodificarReducida { opciones -> BitmapFactory.decodeFile(ruta, opciones) }
-        if (bitmap == null) {
+        val leida = decodificarReducida { opciones -> BitmapFactory.decodeFile(ruta, opciones) }
+        if (leida == null) {
             fichero.delete() // La cámara se canceló o no escribió nada: no dejamos ficheros vacíos.
             return@withContext null
         }
+        // La cámara del móvil guarda la foto "tumbada" y apunta en el EXIF cuánto hay que girarla.
+        val bitmap = girar(leida, gradosExif { fichero.inputStream() })
         guardarJpeg(bitmap, fichero)
         FotoGuardada(fichero.absolutePath, colorDominante(bitmap))
     }
 
     /** Copia una imagen de la galería a filesDir/fotos/ (reducida) y saca su color. null si no se puede leer. */
     suspend fun guardarDesdeGaleria(uri: Uri): FotoGuardada? = withContext(Dispatchers.IO) {
-        val bitmap = decodificarReducida { opciones ->
+        val leida = decodificarReducida { opciones ->
             context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opciones) }
         } ?: return@withContext null
+        val bitmap = girar(leida, gradosExif { context.contentResolver.openInputStream(uri) })
         val fichero = nuevoFichero()
         guardarJpeg(bitmap, fichero)
         FotoGuardada(fichero.absolutePath, colorDominante(bitmap))
@@ -72,6 +78,18 @@ class AlmacenFotos @Inject constructor(
         var escala = 1
         while (maxOf(limites.outWidth, limites.outHeight) / escala > LADO_MAXIMO) escala *= 2
         return decodificar(BitmapFactory.Options().apply { inSampleSize = escala })
+    }
+
+    // Lee del EXIF cuántos grados hay que girar la foto (0 si no lo dice o no se puede leer).
+    private fun gradosExif(abrir: () -> InputStream?): Int = runCatching {
+        abrir()?.use { ExifInterface(it).rotationDegrees } ?: 0
+    }.getOrDefault(0)
+
+    // Gira el bitmap los grados indicados (no hace nada si son 0).
+    private fun girar(bitmap: Bitmap, grados: Int): Bitmap {
+        if (grados == 0) return bitmap
+        val matriz = Matrix().apply { postRotate(grados.toFloat()) }
+        return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matriz, true)
     }
 
     // Escribe el bitmap como JPEG (calidad 85) en el fichero.
