@@ -82,6 +82,9 @@ dependencies {
     // DataStore (bloque C: sesión local y ajustes)
     implementation(libs.androidx.datastore.preferences)
 
+    // Bloque D: color dominante de la foto (Palette)
+    implementation(libs.androidx.palette.ktx)
+
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

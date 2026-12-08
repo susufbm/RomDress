@@ -8,4 +8,6 @@
 <paths>
     <!-- Bloque B: imagen del monigote para compartir (se sobrescribe cada vez) -->
     <cache-path name="compartir" path="compartir/" />
+    <!-- Bloque D: fotos de las prendas; la cámara escribe aquí (filesDir/fotos/prenda_<uuid>.jpg) -->
+    <files-path name="fotos" path="fotos/" />
 </paths>
