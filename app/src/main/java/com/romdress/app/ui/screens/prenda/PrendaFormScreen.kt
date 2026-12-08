@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Categoria
 import com.romdress.app.domain.Estilo
 import com.romdress.app.domain.Temporada
+import com.romdress.app.ui.components.FotoPrenda
 import com.romdress.app.ui.components.coloresBasicos
 import com.romdress.app.ui.components.toComposeColor
 
@@ -57,6 +58,7 @@ fun PrendaFormScreen(
     val temporada by viewModel.temporada.collectAsStateWithLifecycle()
     val estilo by viewModel.estilo.collectAsStateWithLifecycle()
     val errorNombre by viewModel.errorNombre.collectAsStateWithLifecycle()
+    val rutaFoto by viewModel.rutaFoto.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -71,6 +73,13 @@ fun PrendaFormScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Bloque D: foto con cámara o galería; su color dominante rellena el color de la prenda.
+            FotoPrenda(
+                rutaFoto = rutaFoto,
+                onFotoGuardada = viewModel::onFoto,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
             OutlinedTextField(
                 value = nombre,
                 onValueChange = viewModel::onNombre,
