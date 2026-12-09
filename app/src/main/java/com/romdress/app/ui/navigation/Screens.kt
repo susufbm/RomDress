@@ -23,3 +23,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object Login
 @Serializable data object Registro
 @Serializable data object Ajustes
+
+// ---- Bloque D · Seguimiento y multimedia ----
+@Serializable data object Calendario
