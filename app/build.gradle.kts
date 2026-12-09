@@ -82,6 +82,10 @@ dependencies {
     // DataStore (bloque C: sesión local y ajustes)
     implementation(libs.androidx.datastore.preferences)
 
+    // Bloque D: color dominante de la foto (Palette) y orientación de la foto (EXIF)
+    implementation(libs.androidx.palette.ktx)
+    implementation(libs.androidx.exifinterface)
+
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

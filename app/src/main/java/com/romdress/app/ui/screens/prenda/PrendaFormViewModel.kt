@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.romdress.app.data.PrendaRepository
+import com.romdress.app.data.fotos.FotoGuardada
 import com.romdress.app.domain.Categoria
 import com.romdress.app.domain.Estilo
 import com.romdress.app.domain.Prenda
@@ -37,6 +38,8 @@ class PrendaFormViewModel @Inject constructor(
     val temporada = savedStateHandle.getStateFlow("temporada", Temporada.TODO.name)
     val estilo = savedStateHandle.getStateFlow("estilo", Estilo.CASUAL.name)
     val errorNombre = savedStateHandle.getStateFlow<String?>("errorNombre", null)
+    /** Ruta del JPEG de la foto (bloque D, FotoPrenda); null si no tiene. */
+    val rutaFoto = savedStateHandle.getStateFlow<String?>("rutaFoto", null)
 
     /** La prenda que se está editando, para conservar id, uuid, fechas y foto. */
     private var original: Prenda? = null
@@ -56,6 +59,7 @@ class PrendaFormViewModel @Inject constructor(
                     savedStateHandle["precio"] = p.precio?.toString().orEmpty()
                     savedStateHandle["temporada"] = p.temporada.name
                     savedStateHandle["estilo"] = p.estilo.name
+                    savedStateHandle["rutaFoto"] = p.rutaFoto
                     savedStateHandle["cargado"] = true
                 }
             }
@@ -73,6 +77,12 @@ class PrendaFormViewModel @Inject constructor(
     fun onTemporada(v: Temporada) { savedStateHandle["temporada"] = v.name }
     fun onEstilo(v: Estilo) { savedStateHandle["estilo"] = v.name }
 
+    /** Foto nueva desde FotoPrenda: guarda la ruta y pone su color dominante como color de la prenda (se puede cambiar después). */
+    fun onFoto(foto: FotoGuardada) {
+        savedStateHandle["rutaFoto"] = foto.ruta
+        foto.colorHex?.let { savedStateHandle["color"] = it }
+    }
+
     fun guardar(onGuardado: () -> Unit) {
         if (nombre.value.isBlank()) {
             savedStateHandle["errorNombre"] = "El nombre es obligatorio"
@@ -88,6 +98,7 @@ class PrendaFormViewModel @Inject constructor(
             precio = precio.value.trim().toDoubleOrNull(),
             temporada = Temporada.valueOf(temporada.value),
             estilo = Estilo.valueOf(estilo.value),
+            rutaFoto = rutaFoto.value,
         )
         viewModelScope.launch {
             repo.guardar(prenda)
