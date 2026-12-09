@@ -24,6 +24,13 @@ class PrendaRepository @Inject constructor(
     fun getById(id: Long): Flow<Prenda?> =
         dao.getById(id).map { it?.asExternalModel() }
 
+    /** Días en que se ha llevado la prenda (dentro de algún conjunto del calendario). */
+    fun vecesUsada(id: Long): Flow<Int> = dao.vecesUsada(id)
+
+    /** Usos de todas las prendas, como mapa id → veces (las que no aparecen tienen 0). */
+    val usosPorPrenda: Flow<Map<Long, Int>> =
+        dao.vecesUsadaPorPrenda().map { filas -> filas.associate { it.prendaId to it.veces } }
+
     /** Inserta si id == 0, actualiza si no. Devuelve el id definitivo. */
     suspend fun guardar(prenda: Prenda): Long {
         val ahora = System.currentTimeMillis()

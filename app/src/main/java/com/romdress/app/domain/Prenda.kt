@@ -25,3 +25,9 @@ data class Prenda(
     val fechaAlta: Long = System.currentTimeMillis(),
     val fechaModificacion: Long = fechaAlta,
 )
+
+/**
+ * Coste por uso: precio dividido entre las veces que se ha llevado (mínimo 1, para que una prenda
+ * sin estrenar muestre su precio completo). Null si la prenda no tiene precio.
+ */
+fun Prenda.costePorUso(vecesUsada: Int): Double? = precio?.let { it / maxOf(vecesUsada, 1) }

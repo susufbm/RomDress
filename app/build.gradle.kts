@@ -75,6 +75,14 @@ dependencies {
     ksp(libs.hilt.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
+    // Escáner de etiquetas (A): CameraX + ML Kit barcode (modelo empaquetado)
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.androidx.camera.mlkit.vision)
+    implementation(libs.mlkit.barcode.scanning)
+
     // Room
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -86,6 +94,10 @@ dependencies {
     // Firebase (bloque C). Con el BoM no se pone versión en cada librería.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
+
+    // Bloque D: color dominante de la foto (Palette) y orientación de la foto (EXIF)
+    implementation(libs.androidx.palette.ktx)
+    implementation(libs.androidx.exifinterface)
 
     // Tests
     testImplementation(libs.junit)

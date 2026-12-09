@@ -29,6 +29,10 @@ class PrendaDetalleViewModel @Inject constructor(
     val prenda: StateFlow<Prenda?> = repo.getById(ruta.id)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Días en que se ha llevado (según el calendario). Se actualiza solo al marcar «me lo he puesto hoy». */
+    val vecesUsada: StateFlow<Int> = repo.vecesUsada(ruta.id)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
+
     fun borrar(onBorrada: () -> Unit) {
         val actual = prenda.value ?: return
         viewModelScope.launch {
