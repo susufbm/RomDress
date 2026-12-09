@@ -20,6 +20,5 @@ out/
 *.log
 *.jks
 *.keystore
-
-# Firebase: NUNCA subir la configuración del proyecto
-google-services.json
+# Firebase: google-services.json SÍ se sube (decisión del equipo). No es un secreto en Android:
+# los datos los protegen el login y las reglas de Firestore. El repo es privado.
