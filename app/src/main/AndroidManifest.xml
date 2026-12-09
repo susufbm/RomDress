@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Bloque D: foto de la prenda. La cámara es opcional: sin ella se elige de la galería. -->
+    <!-- Cámara: la usan la foto de la prenda (D) y el escáner de etiquetas (A). Es opcional:
+         el permiso se pide al pulsar, y sin cámara quedan la galería y el alta a mano. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
 

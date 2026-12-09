@@ -2,6 +2,8 @@ package com.romdress.app.ui.navigation
 
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -14,6 +16,7 @@ import com.romdress.app.ui.screens.conjuntos.ConjuntosScreen
 import com.romdress.app.ui.screens.cuenta.LoginScreen
 import com.romdress.app.ui.screens.cuenta.RegistroScreen
 import com.romdress.app.ui.screens.cuenta.SplashScreen
+import com.romdress.app.ui.screens.prenda.EscanerScreen
 import com.romdress.app.ui.screens.prenda.PrendaDetalleScreen
 import com.romdress.app.ui.screens.prenda.PrendaFormScreen
 import com.romdress.app.ui.screens.probador.ProbadorScreen
@@ -81,8 +84,28 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
                     onVolver = { navController.popBackStack() },
                 )
             }
-            composable<PrendaForm> {
-                PrendaFormScreen(onGuardado = { navController.popBackStack() })
+            composable<PrendaForm> { entrada ->
+                // El resultado del escáner llega al SavedStateHandle de ESTA entrada de la pila
+                // (distinto del que Hilt inyecta en el ViewModel): se lee aquí y se pasa a la pantalla.
+                val codigoEscaneado by entrada.savedStateHandle
+                    .getStateFlow<String?>("codigoEscaneado", null)
+                    .collectAsStateWithLifecycle()
+                PrendaFormScreen(
+                    codigoEscaneado = codigoEscaneado,
+                    onCodigoConsumido = { entrada.savedStateHandle["codigoEscaneado"] = null },
+                    onGuardado = { navController.popBackStack() },
+                    onEscanear = { navController.navigate(Escaner) },
+                )
+            }
+            composable<Escaner> {
+                EscanerScreen(
+                    onCodigoLeido = { codigo ->
+                        // El resultado va al SavedStateHandle de PrendaForm (la entrada anterior de la pila).
+                        navController.previousBackStackEntry?.savedStateHandle?.set("codigoEscaneado", codigo)
+                        navController.popBackStack()
+                    },
+                    onVolver = { navController.popBackStack() },
+                )
             }
 
             // ---- Bloque B · Conjuntos y probador ----
