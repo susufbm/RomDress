@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.romdress.app.data.ConjuntoRepository
+import com.romdress.app.data.preferences.AjustesRepository
 import com.romdress.app.domain.Conjunto
 import com.romdress.app.ui.navigation.Probador
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -28,17 +29,18 @@ data class ProbadorUiState(
 )
 
 /**
- * Probador. El conjunto y la silueta elegidos se guardan en SavedStateHandle (sobreviven
- * al giro y a que el sistema mate el proceso). Arranca con el conjunto que llega en la ruta
- * o, si no llega ninguno, con el primero de la lista.
+ * Probador. El conjunto elegido se guarda en SavedStateHandle (sobrevive al giro y a que
+ * el sistema mate el proceso). Arranca con el conjunto que llega en la ruta o, si no llega
+ * ninguno, con el primero de la lista.
  *
- * La silueta es provisional aquí: cuando el bloque C añada «Silueta» a Ajustes, se leerá
- * de AjustesRepository y este selector desaparecerá.
+ * La silueta es un ajuste de la app (AjustesRepository, bloque C): se guarda en DataStore,
+ * se recuerda entre sesiones y se puede cambiar desde aquí o desde la pantalla de Ajustes.
  */
 @HiltViewModel
 class ProbadorViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
     repo: ConjuntoRepository,
+    private val ajustes: AjustesRepository,
     private val compartirMonigote: CompartirMonigote,
 ) : ViewModel() {
 
@@ -46,11 +48,10 @@ class ProbadorViewModel @Inject constructor(
         CLAVE_SELECCIONADO,
         savedStateHandle.toRoute<Probador>().conjuntoId,
     )
-    private val silueta = savedStateHandle.getStateFlow(CLAVE_SILUETA, TipoSilueta.CLASICA.name)
     private val compartiendo = MutableStateFlow(false)
 
     val uiState: StateFlow<ProbadorUiState> =
-        combine(repo.conjuntos, seleccionadoId, silueta, compartiendo) { conjuntos, id, s, c ->
+        combine(repo.conjuntos, seleccionadoId, ajustes.silueta, compartiendo) { conjuntos, id, s, c ->
             ProbadorUiState(
                 conjuntos = conjuntos,
                 seleccionado = conjuntos.firstOrNull { it.id == id } ?: conjuntos.firstOrNull(),
@@ -64,8 +65,9 @@ class ProbadorViewModel @Inject constructor(
         savedStateHandle[CLAVE_SELECCIONADO] = conjunto.id
     }
 
+    /** Cambia el ajuste de la app: también se ve en Ajustes y se recuerda al reabrir. */
     fun elegirSilueta(tipo: TipoSilueta) {
-        savedStateHandle[CLAVE_SILUETA] = tipo.name
+        viewModelScope.launch { ajustes.setSilueta(tipo.name) }
     }
 
     /** Genera la imagen del conjunto actual y la devuelve para que la pantalla lance el Intent. */
@@ -85,6 +87,5 @@ class ProbadorViewModel @Inject constructor(
 
     private companion object {
         const val CLAVE_SELECCIONADO = "conjuntoSeleccionado"
-        const val CLAVE_SILUETA = "silueta"
     }
 }
