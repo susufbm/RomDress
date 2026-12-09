@@ -2,6 +2,7 @@ package com.romdress.app.ui.screens.calendario
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.romdress.app.data.ConjuntoRepository
 import com.romdress.app.data.RegistroUsoRepository
 import com.romdress.app.domain.RegistroUso
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,31 +10,33 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
 import javax.inject.Inject
 
-/** Lógica del calendario: guarda el mes que se ve, pide sus registros y los entrega a la pantalla en un UiState. */
+/** Lógica del calendario: guarda el mes que se ve, junta sus registros con los conjuntos y lo entrega a la pantalla en un UiState. */
 @HiltViewModel
 class CalendarioViewModel @Inject constructor(
-    private val repo: RegistroUsoRepository, // Hilt le pasa el repositorio automáticamente.
+    private val repo: RegistroUsoRepository,      // Registros del calendario (bloque D).
+    private val conjuntoRepo: ConjuntoRepository, // Conjuntos para elegir (bloque B, solo lectura).
 ) : ViewModel() {
 
     // Mes que se está viendo; empieza en el mes actual.
     private val mes = MutableStateFlow(YearMonth.now())
 
-    // Cada vez que cambia el mes, pide sus registros al repositorio y monta el UiState.
+    // Cada vez que cambia el mes, junta sus registros con la lista de conjuntos y monta el UiState.
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<CalendarioUiState> =
         mes.flatMapLatest { m ->
-            repo.registrosDelMes(m).map { lista ->
+            combine(repo.registrosDelMes(m), conjuntoRepo.conjuntos) { lista, conjuntos ->
                 CalendarioUiState(
                     mes = m,
                     registros = lista.associateBy { it.fecha }, // Lista → Map por fecha.
+                    conjuntos = conjuntos,
                     cargando = false,
                 )
             }

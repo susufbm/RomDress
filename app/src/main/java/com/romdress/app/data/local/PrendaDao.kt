@@ -23,6 +23,29 @@ interface PrendaDao {
     @Query("SELECT * FROM prendas WHERE codigo_barras = :codigo LIMIT 1")
     suspend fun getByCodigoBarras(codigo: String): PrendaEntity?
 
+    /**
+     * Veces que se ha llevado una prenda: cada día del calendario (registros_uso) en que el conjunto
+     * puesto contenía la prenda (conjunto_prenda). Es la base del coste por uso.
+     */
+    @Query(
+        """
+        SELECT COUNT(r.id) FROM registros_uso r
+        JOIN conjunto_prenda cp ON cp.conjunto_id = r.conjunto_id
+        WHERE cp.prenda_id = :prendaId
+        """
+    )
+    fun vecesUsada(prendaId: Long): Flow<Int>
+
+    /** Lo mismo para todas las prendas a la vez (para ordenar el armario). Solo salen las que tienen algún uso. */
+    @Query(
+        """
+        SELECT cp.prenda_id AS prendaId, COUNT(r.id) AS veces FROM registros_uso r
+        JOIN conjunto_prenda cp ON cp.conjunto_id = r.conjunto_id
+        GROUP BY cp.prenda_id
+        """
+    )
+    fun vecesUsadaPorPrenda(): Flow<List<UsoPrenda>>
+
     @Insert
     suspend fun insert(prenda: PrendaEntity): Long
 
@@ -32,3 +55,6 @@ interface PrendaDao {
     @Delete
     suspend fun delete(prenda: PrendaEntity)
 }
+
+/** Fila de la consulta de usos agregados: prenda → número de días llevada. */
+data class UsoPrenda(val prendaId: Long, val veces: Int)

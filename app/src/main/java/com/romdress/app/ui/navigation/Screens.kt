@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class PrendaDetalle(val id: Long)
 /** id == null → alta; id → edición. */
 @Serializable data class PrendaForm(val id: Long? = null)
+/** Devuelve el código leído a PrendaForm por su SavedStateHandle ("codigoEscaneado"). */
+@Serializable data object Escaner
 
 // ---- Bloque B · Conjuntos y probador ----
 @Serializable data object Conjuntos
@@ -23,3 +25,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object Login
 @Serializable data object Registro
 @Serializable data object Ajustes
+
+// ---- Bloque D · Seguimiento y multimedia ----
+@Serializable data object Calendario

@@ -13,8 +13,13 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
@@ -25,12 +30,16 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Categoria
+import com.romdress.app.domain.costePorUso
 import com.romdress.app.ui.components.EstadoVacio
 import com.romdress.app.ui.components.PrendaCard
 
@@ -44,7 +53,29 @@ fun ArmarioScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Mi armario") }) },
+        topBar = {
+            TopAppBar(
+                title = { Text("Mi armario") },
+                actions = {
+                    // Menú de orden: un icono con desplegable, el criterio actual marcado.
+                    var abierto by remember { mutableStateOf(false) }
+                    IconButton(onClick = { abierto = true }) {
+                        Icon(Icons.AutoMirrored.Filled.List, contentDescription = "Ordenar")
+                    }
+                    DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+                        OrdenArmario.entries.forEach { o ->
+                            DropdownMenuItem(
+                                text = { Text(o.etiqueta) },
+                                leadingIcon = {
+                                    if (o == state.orden) Icon(Icons.Default.Check, contentDescription = null)
+                                },
+                                onClick = { viewModel.onOrden(o); abierto = false },
+                            )
+                        }
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = onNuevaPrenda) {
                 Icon(Icons.Default.Add, contentDescription = "Añadir prenda")
@@ -100,7 +131,18 @@ fun ArmarioScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(state.prendas, key = { it.id }) { prenda ->
-                        PrendaCard(prenda = prenda, onClick = { onPrendaClick(prenda.id) })
+                        val veces = state.usos[prenda.id] ?: 0
+                        val coste = prenda.costePorUso(veces)
+                        PrendaCard(
+                            prenda = prenda,
+                            onClick = { onPrendaClick(prenda.id) },
+                            detalle = when {
+                                veces == 0 && coste == null -> null
+                                veces == 0 -> "Sin estrenar"
+                                coste == null -> "$veces usos"
+                                else -> "%d usos · %.2f €/uso".format(veces, coste)
+                            },
+                        )
                     }
                 }
             }

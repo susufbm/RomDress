@@ -1,6 +1,5 @@
 package com.romdress.app.ui.screens.prenda
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.romdress.app.ui.components.toComposeColor
+import com.romdress.app.domain.costePorUso
+import com.romdress.app.ui.components.MiniaturaPrenda
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +42,7 @@ fun PrendaDetalleScreen(
     viewModel: PrendaDetalleViewModel = hiltViewModel(),
 ) {
     val prenda by viewModel.prenda.collectAsStateWithLifecycle()
+    val vecesUsada by viewModel.vecesUsada.collectAsStateWithLifecycle()
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
@@ -79,11 +80,12 @@ fun PrendaDetalleScreen(
                 .fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(
+            MiniaturaPrenda(
+                prenda = p,
+                ladoMaximo = 1024,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .background(p.color.toComposeColor()),
+                    .aspectRatio(1f),
             )
             Text(p.nombre, style = MaterialTheme.typography.headlineSmall)
             Campo("Categoría", p.categoria.etiqueta)
@@ -93,6 +95,8 @@ fun PrendaDetalleScreen(
             p.referencia?.let { Campo("Referencia", it) }
             p.codigoBarras?.let { Campo("Código de barras", it) }
             p.precio?.let { Campo("Precio", "%.2f €".format(it)) }
+            Campo("Veces llevada", if (vecesUsada == 0) "Sin estrenar" else "$vecesUsada")
+            p.costePorUso(vecesUsada)?.let { Campo("Coste por uso", "%.2f €".format(it)) }
         }
     }
 
