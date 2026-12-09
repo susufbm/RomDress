@@ -11,6 +11,7 @@ import androidx.navigation.toRoute
 import com.romdress.app.ui.screens.ajustes.AjustesScreen
 import com.romdress.app.ui.screens.armario.ArmarioScreen
 import com.romdress.app.ui.screens.calendario.CalendarioScreen
+import com.romdress.app.ui.screens.estadisticas.EstadisticasScreen
 import com.romdress.app.ui.screens.conjuntos.ConjuntoDetalleScreen
 import com.romdress.app.ui.screens.conjuntos.ConjuntosScreen
 import com.romdress.app.ui.screens.cuenta.LoginScreen
@@ -133,6 +134,9 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
             // ---- Bloque D · Seguimiento y multimedia ----
             composable<Calendario> {
                 CalendarioScreen()
+            }
+            composable<Estadisticas> {
+                EstadisticasScreen()
             }
         }
     }
