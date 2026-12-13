@@ -7,7 +7,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
+import com.romdress.app.notificaciones.Notificaciones
 import com.romdress.app.ui.screens.ajustes.AjustesScreen
 import com.romdress.app.ui.screens.armario.ArmarioScreen
 import com.romdress.app.ui.screens.calendario.CalendarioScreen
@@ -132,10 +134,15 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
             }
 
             // ---- Bloque D · Seguimiento y multimedia ----
-            composable<Calendario> {
+            // deepLinks: las notificaciones abren estas pantallas con romdress://calendario y romdress://estadisticas.
+            composable<Calendario>(
+                deepLinks = listOf(navDeepLink<Calendario>(basePath = Notificaciones.ENLACE_CALENDARIO)),
+            ) {
                 CalendarioScreen()
             }
-            composable<Estadisticas> {
+            composable<Estadisticas>(
+                deepLinks = listOf(navDeepLink<Estadisticas>(basePath = Notificaciones.ENLACE_ESTADISTICAS)),
+            ) {
                 EstadisticasScreen()
             }
         }
