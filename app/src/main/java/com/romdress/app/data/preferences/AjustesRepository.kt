@@ -38,6 +38,13 @@ class AjustesRepository @Inject constructor(
     val tema: Flow<Tema> = prefs.map { it[TEMA].aEnum(Tema.SISTEMA) }
     val moneda: Flow<Moneda> = prefs.map { it[MONEDA].aEnum(Moneda.EUR) }
 
+    /**
+     * Silueta del monigote del probador. Se guarda solo el nombre (p. ej. "CLASICA"):
+     * TipoSilueta es de la UI del probador y la capa de datos no debe depender de la UI.
+     * null = el usuario aún no ha elegido; el probador usa su valor por defecto.
+     */
+    val silueta: Flow<String?> = prefs.map { it[SILUETA] }
+
     suspend fun setTema(tema: Tema) {
         dataStore.edit { it[TEMA] = tema.name }
     }
@@ -46,9 +53,14 @@ class AjustesRepository @Inject constructor(
         dataStore.edit { it[MONEDA] = moneda.name }
     }
 
+    suspend fun setSilueta(nombre: String) {
+        dataStore.edit { it[SILUETA] = nombre }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val MONEDA = stringPreferencesKey("moneda")
+        val SILUETA = stringPreferencesKey("silueta")
     }
 }
 

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -90,9 +91,20 @@ dependencies {
     // DataStore (bloque C: sesión local y ajustes)
     implementation(libs.androidx.datastore.preferences)
 
+    // Firebase (bloque C). Con el BoM no se pone versión en cada librería.
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+
     // Bloque D: color dominante de la foto (Palette) y orientación de la foto (EXIF)
     implementation(libs.androidx.palette.ktx)
     implementation(libs.androidx.exifinterface)
+
+    // Bloque D: gráficos de estadísticas (Vico)
+    implementation(libs.vico.compose)
+    implementation(libs.vico.compose.m3)
+
+    // Bloque D: recordatorios con WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
 
     // Tests
     testImplementation(libs.junit)

@@ -6,6 +6,8 @@
          el permiso se pide al pulsar, y sin cámara quedan la galería y el alta a mano. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Bloque D: recordatorios (Android 13+ pide permiso; se pide desde Ajustes, no al arrancar). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".RomDressApplication"

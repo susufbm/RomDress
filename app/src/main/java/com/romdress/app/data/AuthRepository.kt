@@ -26,5 +26,7 @@ sealed class AuthError(mensaje: String, causa: Throwable? = null) : Exception(me
     class CorreoYaRegistrado : AuthError("Ya existe una cuenta con ese correo")
     class CredencialesIncorrectas : AuthError("Correo o contraseña incorrectos")
     class SinConexion : AuthError("Sin conexión. Inténtalo de nuevo")
+    class PasswordDebil : AuthError("La contraseña no cumple los requisitos de seguridad")
+    class DemasiadosIntentos : AuthError("Demasiados intentos. Espera unos minutos y vuelve a probar")
     class Desconocido(causa: Throwable? = null) : AuthError("Ha ocurrido un error inesperado", causa)
 }

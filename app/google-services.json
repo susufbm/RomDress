@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "825347340726",
+    "project_id": "romdress-5d324",
+    "storage_bucket": "romdress-5d324.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:825347340726:android:e96cd7c46bc5b483e36917",
+        "android_client_info": {
+          "package_name": "com.romdress.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDB5LEmObZ8ftMpw9hTc0j0jqOu8TUj4xc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
