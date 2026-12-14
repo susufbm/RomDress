@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Moneda
 import com.romdress.app.domain.Tema
+import com.romdress.app.ui.screens.probador.TipoSilueta
 
 /**
  * Pestaña de ajustes. Al ser un destino de la barra inferior no lleva flecha «atrás»:
@@ -71,6 +72,15 @@ fun AjustesScreen(
                 seleccionada = state.tema,
                 etiqueta = { it.etiqueta },
                 onSeleccion = viewModel::onTema,
+            )
+
+            HorizontalDivider()
+            Seccion("Silueta del monigote")
+            GrupoOpciones(
+                opciones = TipoSilueta.entries,
+                seleccionada = state.silueta,
+                etiqueta = { it.etiqueta },
+                onSeleccion = viewModel::onSilueta,
             )
 
             HorizontalDivider()
