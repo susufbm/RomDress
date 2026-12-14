@@ -103,6 +103,9 @@ dependencies {
     implementation(libs.vico.compose)
     implementation(libs.vico.compose.m3)
 
+    // Bloque D: recordatorios con WorkManager
+    implementation(libs.androidx.work.runtime.ktx)
+
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

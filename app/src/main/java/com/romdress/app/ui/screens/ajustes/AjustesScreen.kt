@@ -34,6 +34,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Moneda
 import com.romdress.app.domain.Tema
+import com.romdress.app.ui.components.AjusteRecordatorios
 import com.romdress.app.ui.screens.probador.TipoSilueta
 
 /**
@@ -91,6 +92,11 @@ fun AjustesScreen(
                 etiqueta = { it.etiqueta },
                 onSeleccion = viewModel::onMoneda,
             )
+
+            // Bloque D: recordatorios con WorkManager y permiso de notificaciones pedido aquí, no al arrancar.
+            HorizontalDivider()
+            Seccion("Notificaciones")
+            AjusteRecordatorios(Modifier.fillMaxWidth())
 
             HorizontalDivider()
             OutlinedButton(
