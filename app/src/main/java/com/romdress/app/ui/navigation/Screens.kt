@@ -28,3 +28,4 @@ import kotlinx.serialization.Serializable
 
 // ---- Bloque D · Seguimiento y multimedia ----
 @Serializable data object Calendario
+@Serializable data object Estadisticas

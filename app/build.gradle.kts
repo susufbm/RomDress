@@ -99,6 +99,10 @@ dependencies {
     implementation(libs.androidx.palette.ktx)
     implementation(libs.androidx.exifinterface)
 
+    // Bloque D: gráficos de estadísticas (Vico)
+    implementation(libs.vico.compose)
+    implementation(libs.vico.compose.m3)
+
     // Tests
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))

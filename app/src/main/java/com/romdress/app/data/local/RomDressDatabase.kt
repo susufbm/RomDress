@@ -23,4 +23,5 @@ abstract class RomDressDatabase : RoomDatabase() {
     abstract fun conjuntoDao(): ConjuntoDao
     abstract fun registroUsoDao(): RegistroUsoDao
     abstract fun catalogoDao(): CatalogoDao
+    abstract fun estadisticasDao(): EstadisticasDao // Bloque D: solo consultas, no cambia el esquema.
 }
