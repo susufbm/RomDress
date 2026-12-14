@@ -52,6 +52,8 @@ import com.romdress.app.ui.components.EstadoVacio
 fun ProbadorScreen(
     onVerConjunto: (Long) -> Unit,
     onIrAConjuntos: () -> Unit,
+    /** EXPERIMENTO: abre «Verme con este conjunto» (imagen generada con IA). */
+    onVermeConIa: (Long) -> Unit = {},
     onVolver: () -> Unit,
     viewModel: ProbadorViewModel = hiltViewModel(),
 ) {
@@ -115,7 +117,7 @@ fun ProbadorScreen(
                                     .verticalScroll(rememberScrollState()),
                             ) {
                                 Selectores(state, seleccionado, viewModel::elegir, viewModel::elegirSilueta)
-                                PieProbador(seleccionado, onVerConjunto)
+                                PieProbador(seleccionado, onVerConjunto, onVermeConIa)
                             }
                         }
                     } else {
@@ -129,7 +131,7 @@ fun ProbadorScreen(
                                     .fillMaxWidth()
                                     .padding(16.dp),
                             )
-                            PieProbador(seleccionado, onVerConjunto)
+                            PieProbador(seleccionado, onVerConjunto, onVermeConIa)
                         }
                     }
                 }
@@ -176,7 +178,7 @@ private fun Selectores(
 
 /** Aviso de conjunto vacío y botón para editarlo. */
 @Composable
-private fun PieProbador(seleccionado: Conjunto, onVerConjunto: (Long) -> Unit) {
+private fun PieProbador(seleccionado: Conjunto, onVerConjunto: (Long) -> Unit, onVermeConIa: (Long) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(16.dp)) {
         if (seleccionado.prendas.isEmpty()) {
             Text(
@@ -193,6 +195,14 @@ private fun PieProbador(seleccionado: Conjunto, onVerConjunto: (Long) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text("Editar «${seleccionado.nombre}»")
+        }
+        if (seleccionado.prendas.isNotEmpty()) {
+            OutlinedButton(
+                onClick = { onVermeConIa(seleccionado.id) },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Verme con este conjunto (IA)")
+            }
         }
     }
 }

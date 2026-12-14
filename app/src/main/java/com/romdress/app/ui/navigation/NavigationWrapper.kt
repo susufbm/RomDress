@@ -22,6 +22,7 @@ import com.romdress.app.ui.screens.cuenta.SplashScreen
 import com.romdress.app.ui.screens.prenda.EscanerScreen
 import com.romdress.app.ui.screens.prenda.PrendaDetalleScreen
 import com.romdress.app.ui.screens.prenda.PrendaFormScreen
+import com.romdress.app.ui.screens.probador.ProbadorIaScreen
 import com.romdress.app.ui.screens.probador.ProbadorScreen
 
 /**
@@ -129,6 +130,13 @@ fun NavigationWrapper(anchoVentana: WindowWidthSizeClass) {
                 ProbadorScreen(
                     onVerConjunto = { id -> navController.navigate(ConjuntoDetalle(id)) },
                     onIrAConjuntos = { navController.navigate(Conjuntos) },
+                    onVolver = { navController.popBackStack() },
+                    onVermeConIa = { id -> navController.navigate(ProbadorIa(id)) },
+                )
+            }
+            composable<ProbadorIa> {
+                ProbadorIaScreen(
+                    onIrAAjustes = { navController.navigate(Ajustes) },
                     onVolver = { navController.popBackStack() },
                 )
             }

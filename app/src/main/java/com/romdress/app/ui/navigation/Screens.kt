@@ -19,6 +19,8 @@ import kotlinx.serialization.Serializable
 @Serializable data class ConjuntoDetalle(val id: Long)
 /** conjuntoId == null → el probador abre con el primer conjunto de la lista. */
 @Serializable data class Probador(val conjuntoId: Long? = null)
+/** EXPERIMENTO: «Verme con este conjunto» (imagen generada con Gemini). */
+@Serializable data class ProbadorIa(val conjuntoId: Long)
 
 // ---- Bloque C · Cuenta ----
 @Serializable data object Splash

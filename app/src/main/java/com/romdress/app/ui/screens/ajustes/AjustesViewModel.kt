@@ -20,6 +20,8 @@ data class AjustesUiState(
     val tema: Tema = Tema.SISTEMA,
     val moneda: Moneda = Moneda.EUR,
     val silueta: TipoSilueta = TipoSilueta.CLASICA,
+    /** EXPERIMENTO: foto de cuerpo entero para el probador con IA. */
+    val fotoUsuario: String? = null,
 )
 
 @HiltViewModel
@@ -30,13 +32,14 @@ class AjustesViewModel @Inject constructor(
 
     /** Junta usuario, tema, moneda y silueta en un solo estado; cambia en cuanto cambia cualquiera. */
     val uiState: StateFlow<AjustesUiState> =
-        combine(auth.usuarioActual, ajustes.tema, ajustes.moneda, ajustes.silueta) { usuario, tema, moneda, silueta ->
+        combine(auth.usuarioActual, ajustes.tema, ajustes.moneda, ajustes.silueta, ajustes.fotoUsuario) { usuario, tema, moneda, silueta, foto ->
             AjustesUiState(
                 email = usuario?.email,
                 tema = tema,
                 moneda = moneda,
                 // Nombre guardado → TipoSilueta; si no hay o no se reconoce, la clásica.
                 silueta = TipoSilueta.entries.firstOrNull { it.name == silueta } ?: TipoSilueta.CLASICA,
+                fotoUsuario = foto,
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AjustesUiState())
 
@@ -46,6 +49,10 @@ class AjustesViewModel @Inject constructor(
 
     fun onMoneda(moneda: Moneda) {
         viewModelScope.launch { ajustes.setMoneda(moneda) }
+    }
+
+    fun onFotoUsuario(ruta: String) {
+        viewModelScope.launch { ajustes.setFotoUsuario(ruta) }
     }
 
     fun onSilueta(silueta: TipoSilueta) {

@@ -35,6 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.romdress.app.domain.Moneda
 import com.romdress.app.domain.Tema
 import com.romdress.app.ui.components.AjusteRecordatorios
+import com.romdress.app.ui.components.FotoPrenda
 import com.romdress.app.ui.screens.probador.TipoSilueta
 
 /**
@@ -97,6 +98,19 @@ fun AjustesScreen(
             HorizontalDivider()
             Seccion("Notificaciones")
             AjusteRecordatorios(Modifier.fillMaxWidth())
+
+            HorizontalDivider()
+            Seccion("Mi foto (probador con IA, experimental)")
+            Text(
+                "Una foto tuya de cuerpo entero, de frente y con buena luz. Solo se usa para generar la imagen del probador.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FotoPrenda(
+                rutaFoto = state.fotoUsuario,
+                onFotoGuardada = { viewModel.onFotoUsuario(it.ruta) },
+                modifier = Modifier.fillMaxWidth(),
+            )
 
             HorizontalDivider()
             OutlinedButton(

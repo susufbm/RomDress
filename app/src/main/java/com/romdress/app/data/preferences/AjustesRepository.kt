@@ -45,6 +45,9 @@ class AjustesRepository @Inject constructor(
      */
     val silueta: Flow<String?> = prefs.map { it[SILUETA] }
 
+    /** Ruta de la foto de cuerpo entero del usuario para el probador con IA (experimento). */
+    val fotoUsuario: Flow<String?> = prefs.map { it[FOTO_USUARIO] }
+
     suspend fun setTema(tema: Tema) {
         dataStore.edit { it[TEMA] = tema.name }
     }
@@ -57,10 +60,15 @@ class AjustesRepository @Inject constructor(
         dataStore.edit { it[SILUETA] = nombre }
     }
 
+    suspend fun setFotoUsuario(ruta: String?) {
+        dataStore.edit { if (ruta == null) it.remove(FOTO_USUARIO) else it[FOTO_USUARIO] = ruta }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val MONEDA = stringPreferencesKey("moneda")
         val SILUETA = stringPreferencesKey("silueta")
+        val FOTO_USUARIO = stringPreferencesKey("foto_usuario")
     }
 }
 
